@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kaç Saat? – Parayı zamana çevir</title>
+  <meta name="description" content="Bir fiyat, çalıştığın sürede ne kadar? Kaç Saat? ile harcamayı saate çevir; kararını kaydet, bilançona bak." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0d0d0f;
+      --white: #f4f4f5;
+      --accent: #7fd8be;
+      --accent2: #f0b429;
+      --gray: #16161a;
+      --muted: #6b6b70;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.6;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem 4rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-link {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-link:hover { color: var(--white); }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.14;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 500px; height: 500px; background: var(--accent); top: 10%; left: -10%; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: var(--accent2); bottom: 10%; right: -5%; animation-delay: -3s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, -40px) scale(1.08); }
+    }
+
+    .hero-visual-wrap {
+      margin-bottom: 3rem;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    .time-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--gray);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 50px;
+      padding: 14px 28px;
+      width: 240px;
+      margin: 0 auto;
+      box-shadow: 0 0 60px rgba(127,216,190,0.12), 0 0 0 1px rgba(255,255,255,0.04);
+      transition: box-shadow 0.4s;
+    }
+    .time-pill:hover {
+      box-shadow: 0 0 80px rgba(127,216,190,0.22), 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .time-pill .sym {
+      font-size: 1.6rem;
+      line-height: 1;
+      animation: iconPop 3s ease-in-out infinite;
+    }
+    .time-pill .sym:nth-child(1) { animation-delay: 0s; }
+    .time-pill .arrow {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+      opacity: 0.9;
+    }
+    .time-pill .sym:nth-child(3) { animation-delay: 0.5s; }
+
+    @keyframes iconPop {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.12); }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.6rem, 8vw, 6.2rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+      display: block;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: #888;
+      max-width: 460px;
+      line-height: 1.75;
+      margin-bottom: 3rem;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-appstore {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--white);
+      color: var(--black);
+      border-radius: 14px;
+      padding: 14px 26px;
+      text-decoration: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-appstore:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(244,244,245,0.18);
+    }
+    .btn-appstore svg { width: 20px; height: 20px; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 14px 26px;
+      text-decoration: none;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .features {
+      padding: 8rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .features h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 4rem;
+      max-width: 560px;
+      line-height: 1.08;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .card {
+      background: var(--black);
+      padding: 2.5rem;
+      transition: background 0.3s;
+    }
+    .card:hover { background: var(--gray); }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 0.7rem;
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: #666;
+      line-height: 1.7;
+    }
+
+    .how {
+      padding: 8rem 4rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .how h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 5rem;
+    }
+
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    }
+
+    .step {
+      flex: 1;
+      min-width: 200px;
+      padding: 0 2rem;
+      position: relative;
+    }
+
+    .step-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin: 0 auto 1.5rem;
+      background: var(--black);
+    }
+
+    .step h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .step p {
+      font-size: 0.85rem;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 3rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    footer .logo { font-size: 1rem; }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .footer-links a {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--white); }
+
+    .copyright {
+      font-size: 0.75rem;
+      color: #333;
+      width: 100%;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 1.5rem 2rem; }
+      .features, .how { padding: 5rem 2rem; }
+      footer { padding: 2rem; flex-direction: column; text-align: center; }
+      .steps::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo">Kaç<span>Saat?</span></a>
+    <a href="mailto:infotriumfera@gmail.com" class="nav-link">İletişim</a>
+  </header>
+
+  <section class="hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="hero-visual-wrap">
+      <div class="time-pill">
+        <span class="sym" aria-hidden="true">₺</span>
+        <span class="arrow">→</span>
+        <span class="sym" aria-hidden="true">⏱</span>
+      </div>
+    </div>
+
+    <h1>
+      Harcamayı değil,
+      <em>süreyi gör.</em>
+    </h1>
+    <p>Tutarı gir; çalışma saatine göre bu harcamanın kaç saat “çalışman” gerektiğini anında gör. Değer / Vazgeç ile kaydet, zaman bilançona bak — veriler sadece cihazında.</p>
+
+    <div class="cta-row">
+      <a href="#" class="btn-appstore">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        App Store'dan indir
+      </a>
+      <a href="#features" class="btn-ghost">Özellikler ↓</a>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <p class="section-label reveal">Kaç Saat? ne yapar</p>
+    <h2 class="reveal">Fiyat değil,<br>hayatında kaç saat ettiğini gör.</h2>
+
+    <div class="cards">
+      <div class="card reveal">
+        <span class="card-icon">⌛</span>
+        <h3>Anlık hesap</h3>
+        <p>Fiyatı yaz; “Bu X saat Y dakika çalışılıyor” ve iş günü karşılığını anında gör. Ekstra tuş yok.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">⚖️</span>
+        <h3>Değer &amp; Vazgeç</h3>
+        <p>Kararını işaretle: “Değer” veya “Vazgeç”. Süreler bilançonda birikir; yargı değil, seçim.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">📊</span>
+        <h3>Zaman bilançon</h3>
+        <p>Ayırdığın süre, sana kalan süre ve denge — gün karşılığı ve kısa içgörülerle özet.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🛡️</span>
+        <h3>Gizlilik önce</h3>
+        <p>Giriş yok, sunucu yok. Gelir ve kayıtlar yalnızca bu cihazda kalır.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🇹🇷</span>
+        <h3>Türkçe arayüz</h3>
+        <p>Binlik ayraç, virgülle ondalık, tüm metinler Türkçe. Sağ üstten ayarlardan gelirini güncelle.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">✨</span>
+        <h3>Koyu &amp; sade</h3>
+        <p>Minimal karanlık tema, büyük tipografi — dikkatini sayılara ve karara bırakır.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <p class="section-label reveal">Nasıl başlarsın</p>
+    <h2 class="reveal">Üç adımda<br>hazırsın.</h2>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <h4>İndir &amp; aç</h4>
+        <p>App Store’dan Kaç Saat?’i edin.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <h4>Profilini gir</h4>
+        <p>Aylık gelir ve haftalık çalışma düzenin — sonra istediğinde ayarlardan güncelle.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <h4>Fiyat &amp; karar</h4>
+        <p>Tutarı yaz, süreyi gör; Değer veya Vazgeç deyip bilançona ekle.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="#" class="logo">Kaç<span>Saat?</span></a>
+    <div class="footer-links">
+      <a href="mailto:infotriumfera@gmail.com">İletişim</a>
+      <a href="#">Gizlilik</a>
+      <a href="#">Destek</a>
+    </div>
+    <p class="copyright">© 2026 Kaç Saat? Tüm hakları saklıdır.</p>
+  </footer>
+
+  <script>
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
